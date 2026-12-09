@@ -103,15 +103,15 @@ const char *ProjectName = "ChimbaBenchCL v1.2 (OpenCL Benchmark, https://github.
 const char *ProjectLicense = "MIT License - (c) 2026 Андрей Цымбалов (Chimbal)\n";
 
 void help_function() {
-    printf(ProjectName);
-    printf(ProjectLicense);
+    printf("%s", ProjectName);      // ИСПРАВЛЕНИЕ: не-литеральный формат-строка в printf заменён на "%s"
+    printf("%s", ProjectLicense);
     printf("\nTo disable the CPU/GPU, use the following arguments:\n");
     printf("-disable-cpu: Skip CPU testing.\n");
     printf("-disable-gpu: Skip testing on all GPUs.\n");
     printf("-disable-gpu-amd: Skip testing on AMD GPUs only.\n");
     printf("-disable-gpu-intel: Skip testing on Intel GPUs only.\n");
     printf("-disable-gpu-nvidia: Skip testing on NVIDIA GPUs only.\n");
-    wait_for_exit_key(); // Pause...
+    wait_for_exit_key(); // ИСПРАВЛЕНИЕ: единая пауза вместо scanf("%c") — корректно работает и при пайпе (EOF)
     exit(0); // Закрывает программу без возврата к функции main()...
 }
 
@@ -146,14 +146,15 @@ int main(int argc, char* argv[]) {
     
     if (report_file == NULL) { printf("Warning: Failed to create the report file %s\n", filename); }
     
-    print_report(ProjectName);
-    print_report(ProjectLicense);
+    printf("%s", ProjectName);      // ИСПРАВЛЕНИЕ: не-литеральный формат-строка в printf заменён на "%s"
+    printf("%s", ProjectLicense);
     print_report("Executable MD5: %s - %04d-%02d-%02d %02d:%02d:%02d\n", exe_md5, tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday, tm.tm_hour, tm.tm_min, tm.tm_sec); // Выводим хэш в терминал и файл результатов
     
     cl_uint num_platforms;
     cl_int ret = clGetPlatformIDs(0, NULL, &num_platforms);
     if (ret != CL_SUCCESS || num_platforms == 0) {
         print_report("Error: No OpenCL platforms found.\n");
+        if (report_file != NULL) { fclose(report_file); report_file = NULL; } // ИСПРАВЛЕНИЕ: закрываем отчёт перед выходом
         wait_for_exit_key(); // Pause...
         return 1;
     }
@@ -180,6 +181,7 @@ int main(int argc, char* argv[]) {
         free(devices);
     }
     free(platforms);
+    if (report_file != NULL) { fclose(report_file); report_file = NULL; } // ИСПРАВЛЕНИЕ: файл отчёта теперь закрывается явно
     wait_for_exit_key(); // Pause...
     return 0;
 }
